@@ -1145,7 +1145,7 @@ safe-buffer/index.js:
     // ---- 연결 2: 일반 웹사이트. 공개 중계 서버(MQTT)를 거치므로 통신망을 덜 탄다.
     // 한 곳이 멈춰도 되도록 여러 곳에 함께 보내고, 받는 쪽에서 중복을 거른다.
     // 내용은 방 코드로 만든 열쇠로 암호화한다 (AES-GCM).
-    const BROKERS = window.CLUE_BROKERS || ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt", "wss://mqtt.eclipseprojects.io:443/mqtt"];
+    const BROKERS = window.CLUE_BROKERS || ["wss://demo.tbmq.io:443/mqtt", "wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt"];
     async function relayNet(code, host) {
       const enc = new TextEncoder(), dec = new TextDecoder();
       const base = await crypto.subtle.importKey("raw", enc.encode(code), "PBKDF2", false, ["deriveKey", "deriveBits"]);
@@ -1179,9 +1179,9 @@ safe-buffer/index.js:
         }).catch(e => console.warn(e));
       };
       await new Promise((resolve, reject) => {
-        const timer = setTimeout(() => { clients.forEach(c => c.end(true)); reject(new Error("온라인 서버에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.")); }, 15000);
+        const timer = setTimeout(() => { clients.forEach(c => c.end(true)); reject(new Error("온라인 서버에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.")); }, 22000);
         BROKERS.forEach(url => {
-          const c = mqtt.connect(url, { clean: true, reconnectPeriod: 3000, connectTimeout: 9000, keepalive: 30 });
+          const c = mqtt.connect(url, { clean: true, reconnectPeriod: 3000, connectTimeout: 14000, keepalive: 30, ...(url.includes("tbmq") ? { username: "demo" } : {}) });
           c.on("message", (_, packet) => receive(packet));
           c.on("error", () => {});
           c.on("connect", () => c.subscribe(mine, { qos: 0 }, err => { if (!err) { clearTimeout(timer); resolve(); } }));
@@ -1705,7 +1705,7 @@ safe-buffer/index.js:
         mode = "online"; isHost = false;
         net = await connect(code, false);
         net.join({ t: "join", name, pawn: getSelectedPawnDef().id });
-        for (let i = 0; i < 60 && !roomData; i++) {
+        for (let i = 0; i < 80 && !roomData; i++) {
           if (!net) return;                 // 방장이 거절함 (안내는 이미 표시)
           await wait(250);
         }
