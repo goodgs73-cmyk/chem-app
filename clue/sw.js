@@ -1,5 +1,5 @@
 // 새 버전을 먼저 받고, 인터넷이 없을 때만 저장해 둔 화면을 쓴다
-const CACHE = "clue-v1";
+const CACHE = "clue-v2";
 const CORE = ["./", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(
